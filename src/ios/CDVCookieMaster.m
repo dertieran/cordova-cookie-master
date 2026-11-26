@@ -93,6 +93,10 @@
     }
 
     NSHTTPCookie *cookie = [NSHTTPCookie cookieWithProperties:cookieProperties];
+    if (cookie == nil) {
+        [self.commandDelegate sendPluginResult:[CDVPluginResult resultWithStatus:CDVCommandStatus_ERROR messageAsString:@"Invalid cookie properties"] callbackId:command.callbackId];
+        return;
+    }
 
     if ([self.webView isKindOfClass:[WKWebView class]]) {
         WKWebView* wkWebView = (WKWebView*) self.webView;
@@ -168,6 +172,10 @@
     [cookieProperties setObject:@"/" forKey:NSHTTPCookiePath];
 
     NSHTTPCookie *cookie = [NSHTTPCookie cookieWithProperties:cookieProperties];
+    if (cookie == nil) {
+        [self.commandDelegate sendPluginResult:[CDVPluginResult resultWithStatus:CDVCommandStatus_ERROR messageAsString:@"Invalid cookie properties"] callbackId:command.callbackId];
+        return;
+    }
 
     if ([self.webView isKindOfClass:[WKWebView class]]) {
         WKWebView* wkWebView = (WKWebView*) self.webView;
