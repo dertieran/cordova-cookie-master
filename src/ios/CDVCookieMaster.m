@@ -98,7 +98,11 @@
         WKWebView* wkWebView = (WKWebView*) self.webView;
 
         if (@available(iOS 11.0, *)) {
-            [wkWebView.configuration.websiteDataStore.httpCookieStore setCookie:cookie completionHandler:^{NSLog(@"Cookie set in WKWebView");}];
+            [wkWebView.configuration.websiteDataStore.httpCookieStore setCookie:cookie completionHandler:^{
+                CDVPluginResult* result = [CDVPluginResult resultWithStatus:CDVCommandStatus_OK messageAsString:@"Set cookie executed"];
+                [self.commandDelegate sendPluginResult:result callbackId:command.callbackId];
+            }];
+            return;
         } else {
             pluginResult = [CDVPluginResult resultWithStatus:CDVCommandStatus_ERROR messageAsString:@"WKWebView requires iOS 11+ in order to set the cookie"];
             [self.commandDelegate sendPluginResult:pluginResult callbackId:command.callbackId];
@@ -128,7 +132,11 @@
         if (@available(iOS 11.0, *)) {
             NSSet *websiteDataTypes = [NSSet setWithArray:@[WKWebsiteDataTypeCookies]];
             NSDate *dateFrom = [NSDate dateWithTimeIntervalSince1970:0];
-            [[WKWebsiteDataStore defaultDataStore] removeDataOfTypes:websiteDataTypes modifiedSince:dateFrom completionHandler:^{ NSLog(@"Cookies Cleared"); }];
+            WKWebView* wkWebView = (WKWebView*) self.webView;
+            [wkWebView.configuration.websiteDataStore removeDataOfTypes:websiteDataTypes modifiedSince:dateFrom completionHandler:^{
+                [self.commandDelegate sendPluginResult:[CDVPluginResult resultWithStatus:CDVCommandStatus_OK] callbackId:command.callbackId];
+            }];
+            return;
         } else {
             pluginResult = [CDVPluginResult resultWithStatus:CDVCommandStatus_ERROR messageAsString:@"WKWebView requires iOS 11+ in order to clear cookies"];
             [self.commandDelegate sendPluginResult:pluginResult callbackId:command.callbackId];
