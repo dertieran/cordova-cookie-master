@@ -49,12 +49,48 @@
     NSString* urlString = [command.arguments objectAtIndex:0];
     NSString* cookieName = [command.arguments objectAtIndex:1];
     NSString* cookieValue = [command.arguments objectAtIndex:2];
+    NSDictionary* cookieOptions = [command argumentAtIndex:3 withDefault:@{} andClass:[NSDictionary class]];
 
     NSMutableDictionary *cookieProperties = [NSMutableDictionary dictionary];
     [cookieProperties setObject:cookieName forKey:NSHTTPCookieName];
     [cookieProperties setObject:cookieValue forKey:NSHTTPCookieValue];
     [cookieProperties setObject:urlString forKey:NSHTTPCookieOriginURL];
-    [cookieProperties setObject:@"/" forKey:NSHTTPCookiePath];
+
+    id path = [cookieOptions objectForKey:@"path"];
+    [cookieProperties setObject:([path isKindOfClass:[NSString class]] ? path : @"/") forKey:NSHTTPCookiePath];
+
+    id maxAge = [cookieOptions objectForKey:@"maxAge"];
+    if ([maxAge isKindOfClass:[NSNumber class]]) {
+        // NSHTTPCookieMaximumAge is only used for version 1 cookies, so set the equivalent expiry date instead
+        [cookieProperties setObject:[NSDate dateWithTimeIntervalSinceNow:[maxAge doubleValue]] forKey:NSHTTPCookieExpires];
+    }
+
+    id domain = [cookieOptions objectForKey:@"domain"];
+    if ([domain isKindOfClass:[NSString class]]) {
+        [cookieProperties setObject:domain forKey:NSHTTPCookieDomain];
+    }
+
+    id secure = [cookieOptions objectForKey:@"secure"];
+    if ([secure isKindOfClass:[NSNumber class]] && [secure boolValue]) {
+        [cookieProperties setObject:@"TRUE" forKey:NSHTTPCookieSecure];
+    }
+
+    id httpOnly = [cookieOptions objectForKey:@"httpOnly"];
+    if ([httpOnly isKindOfClass:[NSNumber class]] && [httpOnly boolValue]) {
+        [cookieProperties setObject:@"TRUE" forKey:@"HttpOnly"];
+    }
+
+    if (@available(iOS 13.0, *)) {
+        id sameSite = [cookieOptions objectForKey:@"sameSite"];
+        if ([sameSite isKindOfClass:[NSString class]]) {
+            if ([sameSite caseInsensitiveCompare:@"Lax"] == NSOrderedSame) {
+                [cookieProperties setObject:NSHTTPCookieSameSiteLax forKey:NSHTTPCookieSameSitePolicy];
+            } else if ([sameSite caseInsensitiveCompare:@"Strict"] == NSOrderedSame) {
+                [cookieProperties setObject:NSHTTPCookieSameSiteStrict forKey:NSHTTPCookieSameSitePolicy];
+            }
+            // There is no NSHTTPCookieSameSitePolicy for "None", WebKit treats a cookie without a policy as SameSite=None
+        }
+    }
 
     NSHTTPCookie *cookie = [NSHTTPCookie cookieWithProperties:cookieProperties];
 

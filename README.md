@@ -36,6 +36,27 @@ cookieMaster.setCookieValue('http://<some host>:<some port>', '<cookie name>', '
 ```
 The cookie value should be formatted just like a regular <code>document.cookie</code> value.
 
+### Set cookie value with options
+```javascript
+cookieMaster.setCookieValue('http://<some host>:<some port>', '<cookie name>', '<cookie value>',
+    {
+        maxAge: 3600, // seconds
+        domain: '.example.com',
+        path: '/',
+        secure: true,
+        httpOnly: false,
+        sameSite: 'None' // 'Lax', 'Strict' or 'None'
+    },
+    function() {
+        console.log('A cookie has been set');
+    },
+    function(error) {
+        console.log('Error setting cookie: '+error);
+    });
+```
+All options are optional. Without <code>maxAge</code> the cookie is a session cookie. Without <code>path</code> iOS uses <code>/</code> and Android the default path of the URL.
+On iOS <code>sameSite: 'None'</code> sets no SameSite policy (iOS only has policies for Lax and Strict), which WebKit treats as SameSite=None.
+
 ### Clear all cookies
 ```javascript
 cookieMaster.clearCookies(
